@@ -1,0 +1,22 @@
+# Changes in this fork
+
+This is a modified version of [DocuSeal](https://github.com/docusealco/docuseal), distributed under the
+same AGPLv3 license with the Section 7(b) Additional Terms (the original DocuSeal attribution is kept in
+all interactive user interfaces).
+
+Modifications made in November 2026 for self-hosted use:
+
+- **User roles**: Editor and Viewer roles in addition to Admin (`lib/ability.rb`, `app/models/user.rb`).
+  - Admin: full access.
+  - Editor: create, edit and send templates, manage submissions; can delete only own templates;
+    no access to users, account settings, storage, e-signature, webhooks.
+  - Viewer: read-only access to templates and submissions.
+- **Company logo**: upload a logo in Settings → Personalization; it replaces the header logo on
+  signing pages. The "Powered by DocuSeal" attribution is kept.
+- **Automated email reminders**: schedule up to three reminders in Settings → Notifications, with
+  a customizable reminder email (Settings → Personalization, and per template).
+- **Reply-To** in email templates and **unique recipients** enforcement are enabled.
+- **Bulk send** from CSV or XLSX files in the "Upload List" tab when adding recipients.
+
+Features that were already available in the open-source edition and only need to be switched on in
+Settings → Account: decline button, form delegation, expirable download links, enforced signing order.
