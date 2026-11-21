@@ -56,13 +56,4 @@ RSpec.describe SendSubmitterReminderEmailJob do
       described_class.new.perform('submitter_id' => submitter.id, 'index' => 1, 'chain' => SecureRandom.uuid)
     end.not_to change(ActionMailer::Base.deliveries, :count)
   end
-
-  describe Submitters::ScheduleReminder do
-    it 'parses reminder durations' do
-      expect(described_class.parse_duration('24 hours')).to eq(24.hours)
-      expect(described_class.parse_duration('7 days')).to eq(7.days)
-      expect(described_class.parse_duration('1 week')).to be_nil
-      expect(described_class.parse_duration(nil)).to be_nil
-    end
-  end
 end

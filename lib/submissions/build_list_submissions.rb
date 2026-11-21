@@ -10,8 +10,8 @@ module Submissions
   module BuildListSubmissions
     CONTACT_COLUMNS = {
       'email' => %w[email e-mail],
-      'name' => %w[name full\ name],
-      'phone' => %w[phone phone\ number mobile]
+      'name' => ['name', 'full name'],
+      'phone' => ['phone', 'phone number', 'mobile']
     }.freeze
 
     module_function
@@ -23,8 +23,9 @@ module Submissions
         row = normalize_row(row)
 
         submitters_attrs = submitters.filter_map.with_index do |submitter, index|
-          build_submitter_attrs(submitter, row, prefix: submitters.size > 1 ? normalize_key(submitter['name']) : nil,
-                                               first: index.zero?)
+          prefix = submitters.size > 1 ? normalize_key(submitter['name']) : nil
+
+          build_submitter_attrs(submitter, row, prefix:, first: index.zero?)
         end
 
         next if submitters_attrs.empty?

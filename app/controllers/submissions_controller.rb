@@ -54,19 +54,7 @@ class SubmissionsController < ApplicationController
 
     [params.delete(:subject), params.delete(:body)] if params[:is_custom_message] != '1'
 
-    submissions =
-      if params[:list_file].present?
-        create_submissions_from_list(@template, params)
-      elsif params[:emails].present?
-        Submissions.create_from_emails(template: @template,
-                                       user: current_user,
-                                       source: :invite,
-                                       mark_as_sent: params[:send_email] == '1',
-                                       emails: params[:emails],
-                                       params: params.merge('send_completed_email' => true))
-      else
-        create_submissions(@template, submissions_params, params)
-      end
+    submissions = build_new_submissions(@template, params)
 
     raise Submissions::CreateFromSubmitters::BaseError, 'Invalid email address' if submissions.blank?
 
@@ -124,6 +112,21 @@ class SubmissionsController < ApplicationController
                                        submissions_attrs:,
                                        new_fields:,
                                        params: params.merge('send_completed_email' => true))
+  end
+
+  def build_new_submissions(template, params)
+    if params[:list_file].present?
+      create_submissions_from_list(template, params)
+    elsif params[:emails].present?
+      Submissions.create_from_emails(template:,
+                                     user: current_user,
+                                     source: :invite,
+                                     mark_as_sent: params[:send_email] == '1',
+                                     emails: params[:emails],
+                                     params: params.merge('send_completed_email' => true))
+    else
+      create_submissions(template, submissions_params, params)
+    end
   end
 
   def create_submissions_from_list(template, params)

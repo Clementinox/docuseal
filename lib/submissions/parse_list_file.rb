@@ -44,7 +44,7 @@ module Submissions
 
       content = content.dup.force_encoding(Encoding::UTF_8)
       content = content.encode(Encoding::UTF_8, Encoding::ISO_8859_1) unless content.valid_encoding?
-      content = content.delete_prefix("﻿")
+      content = content.delete_prefix("\uFEFF")
 
       col_sep = detect_col_sep(content.lines.first.to_s)
 
@@ -116,8 +116,8 @@ module Submissions
 
     def read_sheet_rows(sheet_xml, shared_strings)
       Nokogiri::XML(sheet_xml).remove_namespaces!.xpath('//sheetData/row').map do |row|
-        row.xpath('c').each_with_object({}) do |cell, acc|
-          acc[column_index(cell['r'])] = cell_value(cell, shared_strings)
+        row.xpath('c').to_h do |cell|
+          [column_index(cell['r']), cell_value(cell, shared_strings)]
         end
       end
     end

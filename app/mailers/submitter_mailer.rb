@@ -14,19 +14,7 @@ class SubmitterMailer < ApplicationMailer
       @email_message = submitter.account.email_messages.find_by(uuid: submitter.preferences['email_message_uuid'])
     end
 
-    template_submitters_index = @email_message.blank? ? build_submitter_preferences_index(@submitter) : {}
-
-    reminder_subject, reminder_body = build_reminder_subject_and_body(@submitter) if reminder
-
-    @body = reminder_body ||
-            @email_message&.normalized_body.presence ||
-            template_submitters_index.dig(@submitter.uuid, 'request_email_body').presence ||
-            @submitter.template&.preferences&.dig('request_email_body').presence
-
-    @subject = reminder_subject ||
-               @email_message&.subject.presence ||
-               template_submitters_index.dig(@submitter.uuid, 'request_email_subject').presence ||
-               @submitter.template&.preferences&.dig('request_email_subject').presence
+    @subject, @body = build_invitation_subject_and_body(@submitter, reminder:)
 
     @email_config = AccountConfigs.find_for_account(@current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY)
     @body ||= fetch_config_email_body(@email_config, @submitter)
@@ -204,6 +192,24 @@ class SubmitterMailer < ApplicationMailer
   end
 
   private
+
+  def build_invitation_subject_and_body(submitter, reminder:)
+    template_submitters_index = @email_message.blank? ? build_submitter_preferences_index(submitter) : {}
+
+    reminder_subject, reminder_body = build_reminder_subject_and_body(submitter) if reminder
+
+    body = reminder_body ||
+           @email_message&.normalized_body.presence ||
+           template_submitters_index.dig(submitter.uuid, 'request_email_body').presence ||
+           submitter.template&.preferences&.dig('request_email_body').presence
+
+    subject = reminder_subject ||
+              @email_message&.subject.presence ||
+              template_submitters_index.dig(submitter.uuid, 'request_email_subject').presence ||
+              submitter.template&.preferences&.dig('request_email_subject').presence
+
+    [subject, body]
+  end
 
   def build_reminder_subject_and_body(submitter)
     template_preferences = submitter.template&.preferences || {}

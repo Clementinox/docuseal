@@ -75,7 +75,8 @@ RSpec.describe Ability do
     end
 
     it 'cannot access other accounts' do
-      other_template = create(:template, account: other_account, attachment_count: 0)
+      other_author = create(:user, account: other_account)
+      other_template = create(:template, account: other_account, author: other_author, attachment_count: 0)
 
       expect(ability.can?(:read, other_template)).to be(false)
     end
