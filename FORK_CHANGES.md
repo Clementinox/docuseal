@@ -20,3 +20,13 @@ Modifications made in November 2026 for self-hosted use:
 
 Features that were already available in the open-source edition and only need to be switched on in
 Settings → Account: decline button, form delegation, expirable download links, enforced signing order.
+
+## Automatic updates (GitHub Actions)
+
+- `sync-upstream.yml` merges DocuSeal's `master` into `self-hosted-features` every Monday (or when run
+  manually) and starts CI. If DocuSeal changed the same lines as this fork, the run fails and GitHub
+  emails the repository owner; the merge then has to be done by hand. It also fails if DocuSeal changed
+  files under `.github/workflows`, because the built-in token can't push workflow changes.
+- `ci.yml` can also be started manually (`workflow_dispatch` was added).
+- `build-image.yml` builds `ghcr.io/clementinox/docuseal:latest` (plus a `DATE-SHA` tag) after CI passes
+  on `self-hosted-features`, or when run manually.
