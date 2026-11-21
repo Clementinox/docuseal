@@ -34,5 +34,7 @@ class SendSubmitterInvitationEmailJob
 
     submitter.sent_at ||= Time.current
     submitter.save!
+
+    Submitters::ScheduleReminder.start(submitter) unless submitter.viewer?
   end
 end

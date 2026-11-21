@@ -6,7 +6,7 @@ class SubmitterMailer < ApplicationMailer
 
   NO_REPLY_REGEXP = /no-?reply@/i
 
-  def invitation_email(submitter)
+  def invitation_email(submitter, reminder: false)
     @current_account = submitter.submission.account
     @submitter = submitter
 
@@ -16,11 +16,15 @@ class SubmitterMailer < ApplicationMailer
 
     template_submitters_index = @email_message.blank? ? build_submitter_preferences_index(@submitter) : {}
 
-    @body = @email_message&.normalized_body.presence ||
+    reminder_subject, reminder_body = build_reminder_subject_and_body(@submitter) if reminder
+
+    @body = reminder_body ||
+            @email_message&.normalized_body.presence ||
             template_submitters_index.dig(@submitter.uuid, 'request_email_body').presence ||
             @submitter.template&.preferences&.dig('request_email_body').presence
 
-    @subject = @email_message&.subject.presence ||
+    @subject = reminder_subject ||
+               @email_message&.subject.presence ||
                template_submitters_index.dig(@submitter.uuid, 'request_email_subject').presence ||
                @submitter.template&.preferences&.dig('request_email_subject').presence
 
@@ -200,6 +204,19 @@ class SubmitterMailer < ApplicationMailer
   end
 
   private
+
+  def build_reminder_subject_and_body(submitter)
+    template_preferences = submitter.template&.preferences || {}
+
+    config = AccountConfigs.find_for_account(submitter.account, AccountConfig::SUBMITTER_INVITATION_REMINDER_EMAIL_KEY)
+
+    subject = template_preferences['invitation_reminder_email_subject'].presence ||
+              config&.value&.dig('subject').presence
+    body = template_preferences['invitation_reminder_email_body'].presence ||
+           config&.value&.dig('body').presence
+
+    [subject, body]
+  end
 
   def build_submitter_reply_to(submitter, email_config: nil, documents_copy_email: nil)
     reply_to = submitter.preferences['reply_to'].presence

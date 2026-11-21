@@ -1,1 +1,14 @@
-<%= render 'logo_placeholder' %>
+<% if can?(:manage, current_account) && can?(:manage, :custom_logo) %>
+  <p class="mb-4"><%= t('display_your_company_name_and_logo_when_signing_documents') %></p>
+  <% if current_account.logo.attached? %>
+    <div class="flex justify-center mb-4 relative bg-base-200 rounded-xl p-4">
+      <%= button_to button_title(title: t('remove'), disabled_with: t('removing')), settings_personalization_logo_path, method: :delete, class: 'right-2 top-2 absolute link', data: { turbo_confirm: t('are_you_sure_') } %>
+      <img src="<%= ActiveStorage::Blob.proxy_path(current_account.logo.blob) %>" alt="<%= current_account.name %>" style="height: 80px; width: 100%; object-fit: contain;">
+    </div>
+  <% end %>
+  <%= form_tag settings_personalization_logo_path, method: :post, multipart: true, class: 'flex flex-col gap-2' do %>
+    <%= file_field_tag :file, accept: Account::LOGO_CONTENT_TYPES.join(','), required: true, class: 'file-input file-input-bordered w-full' %>
+    <span class="label-text-alt mx-1">PNG, JPG, WEBP &middot; 2 MB max</span>
+    <%= button_tag button_title(title: t('upload_logo'), disabled_with: t('uploading')), class: 'base-button' %>
+  <% end %>
+<% end %>

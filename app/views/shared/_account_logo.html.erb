@@ -1,0 +1,3 @@
+<div class="mx-auto flex justify-center items-center space-x-3 <%= local_assigns[:class] %>">
+  <img src="<%= ActiveStorage::Blob.proxy_path(account.logo.blob) %>" alt="<%= account.name %>" class="object-contain" style="max-height: <%= local_assigns.fetch(:height, '64px') %>; max-width: 280px;">
+</div>
