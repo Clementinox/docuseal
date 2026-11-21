@@ -16,6 +16,8 @@ module Submitters
     # Starts a new reminders chain after an invitation email has been sent.
     # Any previously scheduled reminders for the submitter are invalidated.
     def start(submitter)
+      return if duration_for(submitter.account, 1).blank?
+
       submitter.preferences[CHAIN_KEY] = SecureRandom.uuid
       submitter.save!
 

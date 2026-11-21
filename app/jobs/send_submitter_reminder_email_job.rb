@@ -26,6 +26,7 @@ class SendSubmitterReminderEmailJob
 
   def sendable?(submitter, params)
     return false if submitter.preferences[Submitters::ScheduleReminder::CHAIN_KEY] != params['chain']
+    return false if Submitters::ScheduleReminder.duration_for(submitter.account, params['index'].to_i).blank?
     return false if submitter.email.blank? || submitter.viewer?
     return false if submitter.completed_at? || submitter.declined_at?
     return false if submitter.submission.archived_at? || submitter.submission.expired?
