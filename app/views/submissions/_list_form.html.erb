@@ -1,1 +1,32 @@
-<%= render 'submissions/bulk_send_placeholder' %>
+<% if can?(:manage, :bulk_send) %>
+  <% example_headers = Submissions::BuildListSubmissions.example_headers(template) %>
+  <% example_csv = Submissions::BuildListSubmissions.example_csv(template) %>
+  <%= form_for '', url: template_submissions_path(template), html: { autocomplete: 'off', multipart: true }, data: { turbo_frame: :_top } do |f| %>
+    <div class="space-y-3">
+      <p class="font-semibold"><%= t('bulk_send_from_excel_xlsx_or_csv') %></p>
+      <%= file_field_tag :list_file, accept: '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', required: true, class: 'file-input file-input-bordered w-full' %>
+      <div class="text-sm bg-base-200 rounded-xl p-3 space-y-1">
+        <p>
+          <%= safe_join(example_headers.map { |header| tag.code(header) }, ', ') %>
+        </p>
+        <a class="link font-medium" download="<%= "#{template.name.to_s.parameterize.presence || 'recipients'}.csv" %>" href="data:text/csv;charset=utf-8,<%= ERB::Util.url_encode(example_csv) %>">
+          <%= t('download') %> CSV
+        </a>
+      </div>
+    </div>
+    <div class="mt-4">
+      <%= render('submitters_order', f:, template:) if can_send_emails %>
+      <%= render 'send_email', f:, template:, can_send_emails:, viewer_submitter_uuids: local_assigns[:viewer_submitter_uuids] %>
+    </div>
+    <div class="form-control mt-4">
+      <%= f.button class: 'base-button' do %>
+        <toggle-on-checked data-names="send_email">
+          <span><%= button_title(title: t('send'), disabled_with: t('sending')) %></span>
+          <span class="hidden"><%= button_title(title: t('add_recipients')) %></span>
+        </toggle-on-checked>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <%= render 'submissions/bulk_send_placeholder' %>
+<% end %>

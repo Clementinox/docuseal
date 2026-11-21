@@ -55,7 +55,9 @@ class SubmissionsController < ApplicationController
     [params.delete(:subject), params.delete(:body)] if params[:is_custom_message] != '1'
 
     submissions =
-      if params[:emails].present?
+      if params[:list_file].present?
+        create_submissions_from_list(@template, params)
+      elsif params[:emails].present?
         Submissions.create_from_emails(template: @template,
                                        user: current_user,
                                        source: :invite,
@@ -75,7 +77,7 @@ class SubmissionsController < ApplicationController
     SearchEntries.enqueue_reindex(submissions)
 
     redirect_to template_path(@template), notice: I18n.t('new_recipients_have_been_added')
-  rescue Submissions::CreateFromSubmitters::BaseError => e
+  rescue Submissions::CreateFromSubmitters::BaseError, Submissions::ParseListFile::BaseError => e
     render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
                                                                  locals: { error: e.message }),
            status: :unprocessable_content
@@ -122,6 +124,27 @@ class SubmissionsController < ApplicationController
                                        submissions_attrs:,
                                        new_fields:,
                                        params: params.merge('send_completed_email' => true))
+  end
+
+  def create_submissions_from_list(template, params)
+    authorize!(:manage, :bulk_send)
+
+    rows = Submissions::ParseListFile.call(params[:list_file])
+
+    submissions_attrs = Submissions::BuildListSubmissions.call(template, rows)
+
+    raise Submissions::CreateFromSubmitters::BaseError, 'No recipients found in the file' if submissions_attrs.blank?
+
+    submissions_attrs, _, new_fields =
+      Submissions::NormalizeParamUtils.normalize_submissions_params!(submissions_attrs, template, add_fields: true)
+
+    Submissions.create_from_submitters(template:,
+                                       user: current_user,
+                                       source: :invite,
+                                       submitters_order: params[:preserve_order] == '1' ? 'preserved' : 'random',
+                                       submissions_attrs:,
+                                       new_fields:,
+                                       params: params.except(:list_file).merge('send_completed_email' => true))
   end
 
   def save_template_message(template, params)
