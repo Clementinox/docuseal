@@ -30,3 +30,9 @@ Settings → Account: decline button, form delegation, expirable download links,
 - `ci.yml` can also be started manually (`workflow_dispatch` was added).
 - `build-image.yml` builds `ghcr.io/clementinox/docuseal:latest` (plus a `DATE-SHA` tag) after CI passes
   on `self-hosted-features`, or when run manually.
+
+## Emails
+
+- The "Sent using DocuSeal open-source software" line is removed from emails
+  (`app/views/shared/_email_attribution.html.erb`). The Section 7(b) additional terms only cover
+  interactive user interfaces, so the "Powered by DocuSeal" attribution on web pages is kept.
