@@ -61,6 +61,19 @@ DocuSeal is an open source platform that provides secure and efficient digital d
 - Embedded document form builder ([React](https://github.com/docusealco/docuseal-react), [Vue](https://github.com/docusealco/docuseal-vue), [Angular](https://github.com/docusealco/docuseal-angular) or [JavaScript](https://www.docuseal.com/docs/embedded))
 - [Learn more](https://www.docuseal.com/pricing)
 
+## Unlocked Features
+- Company logo on signing pages (DocuSeal attribution kept)
+- User roles (Admin, Editor, Viewer)
+- Automated email reminders with custom reminder email
+- Reply-To in email templates
+- Signing order and unique signers enforcement
+- Configurable decline button, form delegation and expirable download links
+- Bulk send with CSV, XLSX spreadsheet import
+- Conditional fields
+- DocuSeal line removed from emails
+- Weekly automatic sync with DocuSeal and Docker image build (`ghcr.io/clementinox/docuseal`)
+- [Details](FORK_CHANGES.md)
+
 ## Deploy
 
 |Heroku|Railway|
