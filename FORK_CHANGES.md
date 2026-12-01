@@ -36,3 +36,9 @@ Settings → Account: decline button, form delegation, expirable download links,
 - The "Sent using DocuSeal open-source software" line is removed from emails
   (`app/views/shared/_email_attribution.html.erb`). The Section 7(b) additional terms only cover
   interactive user interfaces, so the "Powered by DocuSeal" attribution on web pages is kept.
+
+## Conditional fields
+
+- The template builder's conditional fields ("show this field only if…") are enabled
+  (`data-with-conditions="true"` in `app/views/templates/edit.html.erb`). The signing form and server-side
+  condition checks were already part of the open-source code.
