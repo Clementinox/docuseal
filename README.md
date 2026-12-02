@@ -70,6 +70,7 @@ DocuSeal is an open source platform that provides secure and efficient digital d
 - Configurable decline button, form delegation and expirable download links
 - Bulk send with CSV, XLSX spreadsheet import
 - Conditional fields
+- Single sign-on with Google Workspace or any OpenID Connect provider
 - DocuSeal line removed from emails
 - Weekly automatic sync with DocuSeal and Docker image build (`ghcr.io/clementinox/docuseal`)
 - [Details](FORK_CHANGES.md)

@@ -1,0 +1,52 @@
+<div class="space-y-4">
+  <% if OidcSso.enabled? %>
+    <div class="alert alert-success">
+      <%= svg_icon('circle_check', class: 'w-6 h-6') %>
+      <div>
+        <p class="font-bold">OpenID Connect sign in is enabled</p>
+        <p class="text-gray-700">Staff can use the "<%= OidcSso.button_label %>" button on the sign in page.</p>
+      </div>
+    </div>
+  <% else %>
+    <div class="alert">
+      <%= svg_icon('info_circle', class: 'w-6 h-6') %>
+      <div>
+        <p class="font-bold">OpenID Connect sign in is not configured</p>
+        <p class="text-gray-700">Set the environment variables below on the DocuSeal container and restart it.</p>
+      </div>
+    </div>
+  <% end %>
+  <div class="overflow-x-auto">
+    <table class="table table-sm">
+      <tbody>
+        <tr>
+          <td class="font-medium">Redirect URI</td>
+          <td><code class="break-all"><%= oidc_callback_url %></code></td>
+        </tr>
+        <tr>
+          <td class="font-medium">OIDC_ISSUER</td>
+          <td><%= OidcSso.issuer.presence || 'not set' %></td>
+        </tr>
+        <tr>
+          <td class="font-medium">OIDC_CLIENT_ID</td>
+          <td class="break-all"><%= OidcSso.client_id.presence || 'not set' %></td>
+        </tr>
+        <tr>
+          <td class="font-medium">OIDC_CLIENT_SECRET</td>
+          <td><%= OidcSso.client_secret.present? ? 'set' : 'not set' %></td>
+        </tr>
+        <tr>
+          <td class="font-medium">OIDC_ALLOWED_DOMAINS</td>
+          <td><%= OidcSso.allowed_domains.join(', ').presence || 'any domain' %></td>
+        </tr>
+        <tr>
+          <td class="font-medium">OIDC_BUTTON_LABEL</td>
+          <td><%= OidcSso.button_label %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-gray-600">
+    Only existing, active users can sign in this way: add users under Settings &gt; Users first. Password sign in keeps working as a fallback.
+  </p>
+</div>

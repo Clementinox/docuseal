@@ -42,3 +42,26 @@ Settings → Account: decline button, form delegation, expirable download links,
 - The template builder's conditional fields ("show this field only if…") are enabled
   (`data-with-conditions="true"` in `app/views/templates/edit.html.erb`). The signing form and server-side
   condition checks were already part of the open-source code.
+
+## Single sign-on (OpenID Connect)
+
+- A "Sign in with SSO" button on the sign-in page, for any OpenID Connect provider (Google Workspace,
+  Microsoft Entra, Authentik, Keycloak, ...). No new gems: it uses the `jwt` and `faraday` gems DocuSeal
+  already ships (`lib/oidc_sso.rb`, `app/controllers/oidc_sessions_controller.rb`).
+- Only existing, active users can sign in this way; accounts are never created automatically.
+  Password sign-in keeps working as a fallback.
+- Settings → SSO shows whether it's configured and the redirect URI to register with the provider.
+- Configured with environment variables on the DocuSeal container:
+
+  | Variable | Example | Required |
+  |---|---|---|
+  | `OIDC_ISSUER` | `https://accounts.google.com` | yes |
+  | `OIDC_CLIENT_ID` | from the provider | yes |
+  | `OIDC_CLIENT_SECRET` | from the provider | yes |
+  | `OIDC_ALLOWED_DOMAINS` | `example.org` (comma separated) | recommended |
+  | `OIDC_BUTTON_LABEL` | `Sign in with Google` | no |
+
+- Redirect URI to register with the provider: `https://<your DocuSeal URL>/auth/oidc/callback`.
+- With Google as the issuer and `OIDC_ALLOWED_DOMAINS` set, only Google Workspace accounts of that
+  domain are accepted (the `hd` claim is checked), not personal Gmail accounts.
+- Signing in through the provider skips DocuSeal's own two-factor prompt; the provider's 2FA applies.

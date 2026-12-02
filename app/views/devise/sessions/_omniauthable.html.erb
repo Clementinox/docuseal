@@ -1,0 +1,4 @@
+<% if OidcSso.enabled? %>
+  <div class="divider text-sm text-base-content/60"><%= t('or', default: 'or').downcase %></div>
+  <%= link_to OidcSso.button_label, oidc_sign_in_path(params[:redir].present? ? { redir: params[:redir] } : {}), class: 'btn btn-outline w-full text-base', data: { turbo: false } %>
+<% end %>

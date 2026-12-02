@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   devise_for :users, path: '/', only: %i[sessions passwords],
                      controllers: { sessions: 'sessions', passwords: 'passwords' }
 
+  get 'auth/oidc' => 'oidc_sessions#new', as: :oidc_sign_in
+  get 'auth/oidc/callback' => 'oidc_sessions#callback', as: :oidc_callback
+
   devise_scope :user do
     resource :invitation, only: %i[update] do
       get '' => :edit
