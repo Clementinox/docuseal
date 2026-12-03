@@ -95,6 +95,13 @@ describe 'OIDC sign in' do
     expect(response).to redirect_to('/templates')
   end
 
+  it 'does not show text from the callback URL' do
+    get '/auth/oidc/callback', params: { error: 'access_denied', error_description: 'Call 555-0100 to unlock' }
+
+    expect(response).to redirect_to('/sign_in')
+    expect(flash[:alert]).not_to include('555-0100')
+  end
+
   it 'rejects a callback with the wrong state' do
     create(:user, email: 'staff@example.org')
     start_sign_in

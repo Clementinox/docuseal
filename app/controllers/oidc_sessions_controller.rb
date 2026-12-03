@@ -26,14 +26,14 @@ class OidcSessionsController < ApplicationController
     verifier = session.delete(:oidc_verifier)
     redir = session.delete(:oidc_redir)
 
-    raise OidcSso::Error, params[:error_description].presence || params[:error] if params[:error].present?
+    # Don't show the provider's error text: anyone can put text in this URL.
+    raise OidcSso::Error, 'Sign in was cancelled or failed, please try again' if params[:error].present?
 
     unless state.present? && ActiveSupport::SecurityUtils.secure_compare(params[:state].to_s, state)
       raise OidcSso::Error, 'Sign in request expired, please try again'
     end
 
-    claims = OidcSso.claims_from_code(code: params[:code].to_s, redirect_uri:, nonce:,
-                                       code_verifier: verifier)
+    claims = OidcSso.claims_from_code(code: params[:code].to_s, redirect_uri:, nonce:, code_verifier: verifier)
     email = OidcSso.email_from_claims(claims)
     user = User.find_by(email:)
 
