@@ -22,6 +22,23 @@ RSpec.describe Ability do
     end
   end
 
+  context 'with an unknown role' do
+    subject(:ability) { described_class.new(User.new(account:, role: 'unknown')) }
+
+    it 'has no permissions' do
+      expect(ability.can?(:read, template)).to be(false)
+      expect(ability.can?(:manage, account_config)).to be(false)
+    end
+  end
+
+  context 'with an integration user' do
+    subject(:ability) { described_class.new(create(:user, account:, role: User::INTEGRATION_ROLE)) }
+
+    it 'keeps the same permissions as an admin' do
+      expect(ability.can?(:update, template)).to be(true)
+    end
+  end
+
   context 'with an editor' do
     subject(:ability) { described_class.new(editor) }
 
@@ -32,8 +49,15 @@ RSpec.describe Ability do
       expect(ability.can?(:create, Template.new(account:))).to be(true)
       expect(ability.can?(:update, template)).to be(true)
       expect(ability.can?(:create, Submission.new(account:))).to be(true)
-      expect(ability.can?(:destroy, submission)).to be(true)
       expect(ability.can?(:manage, :bulk_send)).to be(true)
+    end
+
+    it 'only deletes own submissions' do
+      own_submission = create(:submission, template:, created_by_user: editor)
+
+      expect(ability.can?(:destroy, own_submission)).to be(true)
+      expect(ability.can?(:destroy, submission)).to be(false)
+      expect(ability.can?(:update, submission)).to be(true)
     end
 
     it 'only deletes own templates' do
@@ -72,6 +96,10 @@ RSpec.describe Ability do
       expect(ability.can?(:create, Submission.new(account:))).to be(false)
       expect(ability.can?(:destroy, submission)).to be(false)
       expect(ability.can?(:manage, :bulk_send)).to be(false)
+    end
+
+    it 'cannot sign templates themselves' do
+      expect(ability.can?(:create, Submission.new(template:, account_id: account.id))).to be(false)
     end
 
     it 'cannot access other accounts' do

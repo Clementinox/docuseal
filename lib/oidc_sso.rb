@@ -21,7 +21,17 @@ module OidcSso
   module_function
 
   def enabled?
+    configured? && !missing_google_domain?
+  end
+
+  def configured?
     issuer.present? && client_id.present? && client_secret.present?
+  end
+
+  # Without a domain, any personal Google account that uses a staff email address
+  # (a Google "conflicting account") could sign in, so Google requires one.
+  def missing_google_domain?
+    google? && allowed_domains.blank?
   end
 
   def issuer
@@ -85,6 +95,8 @@ module OidcSso
     raise Error, 'No ID token returned' if id_token.blank?
 
     verify_id_token(id_token, nonce:)
+  rescue Faraday::Error, JSON::ParserError => e
+    raise Error, "Token request failed: #{e.class}"
   end
 
   # PKCE (RFC 7636): ties the authorization code to this browser session.

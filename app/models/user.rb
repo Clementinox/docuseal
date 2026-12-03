@@ -53,6 +53,9 @@ class User < ApplicationRecord
     VIEWER_ROLE = 'viewer'
   ].freeze
 
+  # Used by DocuSeal for API integration users; not selectable in the UI.
+  INTEGRATION_ROLE = 'integration'
+
   EMAIL_REGEXP = /[^@;,<>\s]+@[^@;,<>\s]+/
 
   FULL_EMAIL_REGEXP =

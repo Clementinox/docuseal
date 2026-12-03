@@ -9,6 +9,22 @@ RSpec.describe OidcSso do
     expect(described_class.enabled?).to be(true)
   end
 
+  it 'is disabled for Google without an allowed domain' do
+    with_oidc_env(OidcTestHelper::OIDC_TEST_ENV.merge('OIDC_ALLOWED_DOMAINS' => '')) do
+      expect(described_class.configured?).to be(true)
+      expect(described_class.enabled?).to be(false)
+    end
+  end
+
+  it 'reports a network error during the token request as a sign in error' do
+    stub_request(:post, 'https://oauth2.googleapis.com/token').to_timeout
+
+    expect do
+      described_class.claims_from_code(code: 'code', redirect_uri: 'https://sign.example.org/auth/oidc/callback',
+                                       nonce: 'test-nonce', code_verifier: 'verifier')
+    end.to raise_error(OidcSso::Error)
+  end
+
   it 'builds the authorization url from the discovery document' do
     url = described_class.authorize_url(redirect_uri: 'https://sign.example.org/auth/oidc/callback',
                                         state: 'state', nonce: 'nonce', code_verifier: 'verifier')

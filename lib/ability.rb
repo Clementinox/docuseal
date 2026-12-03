@@ -5,12 +5,12 @@ class Ability
 
   def initialize(user)
     case user.role
+    when User::ADMIN_ROLE, User::INTEGRATION_ROLE
+      admin_abilities(user)
     when User::EDITOR_ROLE
       editor_abilities(user)
     when User::VIEWER_ROLE
       viewer_abilities(user)
-    else
-      admin_abilities(user)
     end
   end
 
@@ -52,6 +52,8 @@ class Ability
     can :manage, TemplateFolder, account_id: user.account_id
     can :manage, TemplateSharing, template: { account_id: user.account_id }
     can :manage, Submission, account_id: user.account_id
+    cannot :destroy, Submission
+    can :destroy, Submission, account_id: user.account_id, created_by_user_id: user.id
     can :manage, Submitter, account_id: user.account_id
     can :read, Account, id: user.account_id
 

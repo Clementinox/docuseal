@@ -5,7 +5,7 @@ module Submissions
   module ParseListFile
     MAX_ROWS = 1000
     MAX_FILE_SIZE = 10.megabytes
-    MAX_XLSX_ENTRY_SIZE = 50.megabytes
+    MAX_XLSX_ENTRY_SIZE = 10.megabytes
 
     XLSX_EXTENSION = '.xlsx'
     CSV_EXTENSIONS = %w[.csv .txt .tsv].freeze

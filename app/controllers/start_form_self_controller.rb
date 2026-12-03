@@ -44,6 +44,7 @@ class StartFormSelfController < ApplicationController
 
   def authorize_start!
     authorize!(:read, @template)
+    authorize!(:create, Submission.new(template: @template, account_id: @template.account_id))
 
     redirect_to template_path(@template) if @template.archived_at?
   end

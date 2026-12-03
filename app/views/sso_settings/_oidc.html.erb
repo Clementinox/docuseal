@@ -7,6 +7,14 @@
         <p class="text-gray-700">Staff can use the "<%= OidcSso.button_label %>" button on the sign in page.</p>
       </div>
     </div>
+  <% elsif OidcSso.missing_google_domain? %>
+    <div class="alert alert-warning">
+      <%= svg_icon('info_circle', class: 'w-6 h-6') %>
+      <div>
+        <p class="font-bold">OpenID Connect sign in is turned off</p>
+        <p class="text-gray-700">Google needs OIDC_ALLOWED_DOMAINS (your Workspace domain), so personal Google accounts can't sign in.</p>
+      </div>
+    </div>
   <% else %>
     <div class="alert">
       <%= svg_icon('info_circle', class: 'w-6 h-6') %>
