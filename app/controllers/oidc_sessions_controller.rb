@@ -10,9 +10,11 @@ class OidcSessionsController < ApplicationController
   def new
     session[:oidc_state] = SecureRandom.urlsafe_base64(32)
     session[:oidc_nonce] = SecureRandom.urlsafe_base64(32)
+    session[:oidc_verifier] = SecureRandom.urlsafe_base64(48)
     session[:oidc_redir] = params[:redir] if params[:redir].present?
 
-    redirect_to OidcSso.authorize_url(redirect_uri:, state: session[:oidc_state], nonce: session[:oidc_nonce]),
+    redirect_to OidcSso.authorize_url(redirect_uri:, state: session[:oidc_state], nonce: session[:oidc_nonce],
+                                      code_verifier: session[:oidc_verifier]),
                 allow_other_host: true
   rescue OidcSso::Error => e
     sign_in_failed(e)
@@ -21,6 +23,7 @@ class OidcSessionsController < ApplicationController
   def callback
     state = session.delete(:oidc_state)
     nonce = session.delete(:oidc_nonce)
+    verifier = session.delete(:oidc_verifier)
     redir = session.delete(:oidc_redir)
 
     raise OidcSso::Error, params[:error_description].presence || params[:error] if params[:error].present?
@@ -29,7 +32,8 @@ class OidcSessionsController < ApplicationController
       raise OidcSso::Error, 'Sign in request expired, please try again'
     end
 
-    claims = OidcSso.claims_from_code(code: params[:code].to_s, redirect_uri:, nonce:)
+    claims = OidcSso.claims_from_code(code: params[:code].to_s, redirect_uri:, nonce:,
+                                       code_verifier: verifier)
     email = OidcSso.email_from_claims(claims)
     user = User.find_by(email:)
 
@@ -57,7 +61,8 @@ class OidcSessionsController < ApplicationController
   def safe_redirect_path(redir)
     return if redir.blank?
 
-    redir.start_with?('/') && !redir.start_with?('//') ? redir : nil
+    # Only same-site paths: "//host" and "/\\host" would send the user to another site.
+    redir.match?(%r{\A/(?![/\\])}) && !redir.match?(/[\\\s]/) ? redir : nil
   end
 
   def sign_in_failed(error)

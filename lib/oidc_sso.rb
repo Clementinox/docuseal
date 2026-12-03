@@ -48,7 +48,7 @@ module OidcSso
     issuer == 'https://accounts.google.com'
   end
 
-  def authorize_url(redirect_uri:, state:, nonce:)
+  def authorize_url(redirect_uri:, state:, nonce:, code_verifier:)
     params = {
       response_type: 'code',
       client_id:,
@@ -56,6 +56,8 @@ module OidcSso
       scope: 'openid email profile',
       state:,
       nonce:,
+      code_challenge: code_challenge(code_verifier),
+      code_challenge_method: 'S256',
       prompt: 'select_account'
     }
 
@@ -67,13 +69,13 @@ module OidcSso
   end
 
   # Exchanges the authorization code and returns the verified ID token claims.
-  def claims_from_code(code:, redirect_uri:, nonce:)
+  def claims_from_code(code:, redirect_uri:, nonce:, code_verifier:)
     resp = Faraday.post(discovery.fetch('token_endpoint')) do |req|
       req.options.timeout = 15
       req.headers['Accept'] = 'application/json'
       req.headers['Content-Type'] = 'application/x-www-form-urlencoded'
       req.body = URI.encode_www_form(grant_type: 'authorization_code', code:, redirect_uri:,
-                                     client_id:, client_secret:)
+                                     client_id:, client_secret:, code_verifier:)
     end
 
     raise Error, "Token request failed (HTTP #{resp.status})" unless resp.success?
@@ -83,6 +85,11 @@ module OidcSso
     raise Error, 'No ID token returned' if id_token.blank?
 
     verify_id_token(id_token, nonce:)
+  end
+
+  # PKCE (RFC 7636): ties the authorization code to this browser session.
+  def code_challenge(code_verifier)
+    Base64.urlsafe_encode64(Digest::SHA256.digest(code_verifier), padding: false)
   end
 
   def verify_id_token(id_token, nonce:)

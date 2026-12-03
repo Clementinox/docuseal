@@ -54,6 +54,47 @@ describe 'OIDC sign in' do
     expect(controller.current_user).to be_nil
   end
 
+  it 'sends the PKCE verifier with the token request' do
+    create(:user, email: 'staff@example.org')
+    query = start_sign_in
+
+    get '/auth/oidc/callback', params: { code: 'code', state: query['state'] }
+
+    expect(
+      a_request(:post, 'https://oauth2.googleapis.com/token').with do |req|
+        verifier = Rack::Utils.parse_query(req.body)['code_verifier']
+
+        verifier.present? && OidcSso.code_challenge(verifier) == query['code_challenge']
+      end
+    ).to have_been_made
+  end
+
+  it 'only redirects back to paths on this site' do
+    create(:user, email: 'staff@example.org')
+
+    ['//evil.example', '/\\evil.example', 'https://evil.example'].each do |redir|
+      get '/auth/oidc', params: { redir: }
+      query = Rack::Utils.parse_query(URI(response.location).query)
+      stub_oidc_provider(id_token: oidc_id_token(nonce: query['nonce']))
+
+      get '/auth/oidc/callback', params: { code: 'code', state: query['state'] }
+
+      expect(response).to redirect_to('/')
+    end
+  end
+
+  it 'redirects back to the requested page' do
+    create(:user, email: 'staff@example.org')
+
+    get '/auth/oidc', params: { redir: '/templates' }
+    query = Rack::Utils.parse_query(URI(response.location).query)
+    stub_oidc_provider(id_token: oidc_id_token(nonce: query['nonce']))
+
+    get '/auth/oidc/callback', params: { code: 'code', state: query['state'] }
+
+    expect(response).to redirect_to('/templates')
+  end
+
   it 'rejects a callback with the wrong state' do
     create(:user, email: 'staff@example.org')
     start_sign_in

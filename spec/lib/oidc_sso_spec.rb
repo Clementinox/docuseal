@@ -11,12 +11,14 @@ RSpec.describe OidcSso do
 
   it 'builds the authorization url from the discovery document' do
     url = described_class.authorize_url(redirect_uri: 'https://sign.example.org/auth/oidc/callback',
-                                        state: 'state', nonce: 'nonce')
+                                        state: 'state', nonce: 'nonce', code_verifier: 'verifier')
     query = Rack::Utils.parse_query(URI(url).query)
 
     expect(url).to start_with('https://accounts.google.com/o/oauth2/v2/auth?')
     expect(query).to include('client_id' => 'test-client-id', 'state' => 'state', 'nonce' => 'nonce',
-                             'scope' => 'openid email profile', 'hd' => 'example.org')
+                             'scope' => 'openid email profile', 'hd' => 'example.org',
+                             'code_challenge_method' => 'S256',
+                             'code_challenge' => described_class.code_challenge('verifier'))
   end
 
   it 'verifies a valid id token' do
