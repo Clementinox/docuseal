@@ -18,6 +18,10 @@ Modifications made in November 2026 for self-hosted use:
 - **Reply-To** in email templates and **unique recipients** enforcement are enabled.
 - **Bulk send** from CSV or XLSX files in the "Upload List" tab when adding recipients.
 
+Role permissions: admins can do everything; editors create and send templates and manage submissions,
+but only delete their own templates and submissions and can't change users or settings; viewers can only
+browse templates and submissions and download documents. Unknown roles get no permissions.
+
 Features that were already available in the open-source edition and only need to be switched on in
 Settings → Account: decline button, form delegation, expirable download links, enforced signing order.
 
@@ -58,10 +62,12 @@ Settings → Account: decline button, form delegation, expirable download links,
   | `OIDC_ISSUER` | `https://accounts.google.com` | yes |
   | `OIDC_CLIENT_ID` | from the provider | yes |
   | `OIDC_CLIENT_SECRET` | from the provider | yes |
-  | `OIDC_ALLOWED_DOMAINS` | `example.org` (comma separated) | recommended |
+  | `OIDC_ALLOWED_DOMAINS` | `example.org` (comma separated) | yes with Google, recommended otherwise |
   | `OIDC_BUTTON_LABEL` | `Sign in with Google` | no |
 
 - Redirect URI to register with the provider: `https://<your DocuSeal URL>/auth/oidc/callback`.
 - With Google as the issuer and `OIDC_ALLOWED_DOMAINS` set, only Google Workspace accounts of that
   domain are accepted (the `hd` claim is checked), not personal Gmail accounts.
-- Signing in through the provider skips DocuSeal's own two-factor prompt; the provider's 2FA applies.
+- Signing in through the provider skips DocuSeal's own two-factor prompt; enforce 2-step verification
+  at the provider. Suspending someone at the provider doesn't end DocuSeal access: also archive the
+  user in DocuSeal when someone leaves.
