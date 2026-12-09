@@ -1,11 +1,20 @@
-# Fork-only workflow: merges the latest DocuSeal release code into this branch
-# every week, then starts CI. A passing CI run triggers build-image.yml.
+# Fork-only workflow: merges the latest DocuSeal code into this branch every week,
+# runs CI on it, waits for the result, and starts build-image.yml only if CI passed.
+#
+# It starts build-image.yml itself because GitHub doesn't fire workflow_run for runs
+# started by the built-in token, so a CI run started from here would never trigger
+# the build on its own.
 name: Sync upstream DocuSeal
 
 on:
   schedule:
     - cron: "17 10 * * 1" # Mondays 10:17 UTC
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Run CI and build the image even if DocuSeal has no new code"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -17,9 +26,9 @@ concurrency:
 
 jobs:
   sync:
-    name: Merge docusealco/docuseal master
+    name: Merge, test and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,16 +46,45 @@ jobs:
           if git merge-base --is-ancestor upstream/master HEAD; then
             echo "Already up to date with DocuSeal."
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          else
+            # Fails (and GitHub emails you) if DocuSeal changed the same lines as this fork.
+            git merge --no-edit upstream/master
+            git push origin HEAD:self-hosted-features
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-          # Fails (and GitHub emails you) if DocuSeal changed the same lines as this fork.
-          git merge --no-edit upstream/master
-          git push origin HEAD:self-hosted-features
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Run tests on the merged code
-        if: steps.merge.outputs.changed == 'true'
+      - name: Run CI and wait for the result
+        id: ci
+        if: steps.merge.outputs.changed == 'true' || inputs.force
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref self-hosted-features
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: |
+          started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref self-hosted-features
+
+          run_id=""
+          for _ in $(seq 1 30); do
+            sleep 10
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+              --event workflow_dispatch --branch self-hosted-features --commit "$SHA" \
+              --limit 5 --json databaseId,createdAt \
+              -q "[.[] | select(.createdAt >= \"$started\")][0].databaseId // empty")
+            [ -n "$run_id" ] && break
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::Could not find the CI run for $SHA"
+            exit 1
+          fi
+
+          echo "Waiting for CI run $run_id"
+          gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status --interval 30 > /dev/null
+          echo "CI passed for $SHA"
+
+      - name: Build and publish the image
+        if: steps.ci.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: gh workflow run build-image.yml --repo "$GITHUB_REPOSITORY" --ref self-hosted-features -f ref="$SHA"

@@ -28,12 +28,16 @@ Settings → Account: decline button, form delegation, expirable download links,
 ## Automatic updates (GitHub Actions)
 
 - `sync-upstream.yml` merges DocuSeal's `master` into `self-hosted-features` every Monday (or when run
-  manually) and starts CI. If DocuSeal changed the same lines as this fork, the run fails and GitHub
+  manually), runs CI on the result and waits for it, then starts `build-image.yml` only if CI passed
+  (GitHub doesn't fire `workflow_run` for runs started by the built-in token, so the build has to be
+  started directly). Running it by hand with "force" tests and builds even without new DocuSeal code.
+  If DocuSeal changed the same lines as this fork, the run fails and GitHub
   emails the repository owner; the merge then has to be done by hand. It also fails if DocuSeal changed
   files under `.github/workflows`, because the built-in token can't push workflow changes.
 - `ci.yml` can also be started manually (`workflow_dispatch` was added).
 - `build-image.yml` builds `ghcr.io/clementinox/docuseal:latest` (plus a `DATE-SHA` tag) after CI passes
-  on `self-hosted-features`, or when run manually.
+  on `self-hosted-features` (from a push), when started by `sync-upstream.yml`, or when run manually
+  (optionally with a commit in `ref`).
 
 ## Emails
 

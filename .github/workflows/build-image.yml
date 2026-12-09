@@ -1,5 +1,6 @@
 # Fork-only workflow: after CI passes on self-hosted-features, builds the Docker
-# image and publishes it to ghcr.io/clementinox/docuseal.
+# image and publishes it to ghcr.io/clementinox/docuseal. sync-upstream.yml also
+# starts it directly (with a commit in `ref`) after its own CI run passes.
 name: Build image
 
 on:
@@ -8,6 +9,11 @@ on:
     types: [completed]
     branches: [self-hosted-features]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to build (leave empty for the latest commit on the branch)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -31,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}
 
       - name: Image tags
         id: meta
