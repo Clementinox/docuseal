@@ -27,7 +27,7 @@ Settings → Account: decline button, form delegation, expirable download links,
 
 ## Automatic updates (GitHub Actions)
 
-- `sync-upstream.yml` merges DocuSeal's `master` into `self-hosted-features` every Monday (or when run
+- `sync-upstream.yml` merges DocuSeal's `master` into `self-hosted-features` on the 1st and 15th of each month (or when run
   manually), runs CI on the result and waits for it, then starts `build-image.yml` only if CI passed
   (GitHub doesn't fire `workflow_run` for runs started by the built-in token, so the build has to be
   started directly). Running it by hand with "force" tests and builds even without new DocuSeal code.
