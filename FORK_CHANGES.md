@@ -22,7 +22,9 @@ Modifications made in November 2026 for self-hosted use:
     and viewers, as "Can view" (see it and its submissions; editors can also send it) or "Can edit"
     (also change it). Viewers never edit, so an edit share for a viewer is saved as view. Only the
     owner or an admin can share, archive or delete a template.
-  - The rules also apply to search, the dashboard, folders, the API and MCP.
+  - The rules also apply to search, the dashboard, folders, the API and MCP. Editors and viewers
+    can't open a folder unless it holds a template they can see (or they created it), and editors
+    rename or delete only folders they created.
   - The migration's timestamp is older than upstream's latest on purpose, so `db/schema.rb` keeps
     upstream's version line and the upstream merge doesn't conflict. Rails still runs it on startup.
     Going back to official DocuSeal leaves the table unused, and everyone sees everything again.

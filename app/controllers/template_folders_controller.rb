@@ -7,6 +7,8 @@ class TemplateFoldersController < ApplicationController
 
   helper_method :selected_order
 
+  before_action :ensure_folder_visible, only: :show
+
   TEMPLATES_PER_PAGE = 12
   FOLDERS_PER_PAGE = 18
 
@@ -57,6 +59,20 @@ class TemplateFoldersController < ApplicationController
   end
 
   private
+
+  # Fork-only: editors and viewers can't open a folder unless it holds a template they can see
+  # (or they created it), so folder names stay private too (see FORK_CHANGES.md).
+  def ensure_folder_visible
+    return if can?(:manage, :templates_owner_filter)
+    return if @template_folder.author_id == current_user.id
+    return if @template_folder == current_account.default_template_folder
+
+    folder_ids = [@template_folder.id, *@template_folder.subfolders.ids]
+
+    return if Template.accessible_by(current_ability).active.exists?(folder_id: folder_ids)
+
+    redirect_to root_path, alert: I18n.t('not_found')
+  end
 
   def filter_folders(template_folder)
     template_folders =

@@ -58,7 +58,8 @@ class Ability
     can :create, Template, account_id: user.account_id
     can :destroy, Template, account_id: user.account_id, author_id: user.id
     can :share, Template, account_id: user.account_id, author_id: user.id
-    can :manage, TemplateFolder, account_id: user.account_id
+    can %i[read create], TemplateFolder, account_id: user.account_id
+    can %i[update destroy], TemplateFolder, account_id: user.account_id, author_id: user.id
     can :manage, TemplateSharing, template: { account_id: user.account_id, author_id: user.id }
 
     can :manage, Submission, Abilities::PrivateTemplates.readable_submissions(user) do |submission|

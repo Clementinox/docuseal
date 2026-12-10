@@ -64,6 +64,39 @@ describe 'Private templates' do
     end
   end
 
+  describe 'folders' do
+    let(:folder) { create(:template_folder, account:, author: admin, name: 'HR forms') }
+
+    before { admin_template.update!(folder:) }
+
+    it "doesn't open folders with no visible templates for editors" do
+      sign_in(editor)
+
+      get folder_path(folder)
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    it 'opens the folder once a template in it is shared' do
+      TemplateUserShare.create!(template: admin_template, user: editor, ability: TemplateUserShare::VIEW_ABILITY)
+      sign_in(editor)
+
+      get folder_path(folder)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Admin waiver')
+    end
+
+    it "doesn't let editors rename other people's folders" do
+      TemplateUserShare.create!(template: admin_template, user: editor, ability: TemplateUserShare::EDIT_ABILITY)
+      sign_in(editor)
+
+      put folder_path(folder), params: { template_folder: { name: 'Renamed' } }
+
+      expect(folder.reload.name).to eq('HR forms')
+    end
+  end
+
   describe 'sharing' do
     it 'lets the owner share with editors and viewers' do
       sign_in(editor)

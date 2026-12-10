@@ -143,6 +143,15 @@ RSpec.describe Ability do
       expect(ability.can?(:manage, editor)).to be(true)
     end
 
+    it 'renames only folders they created' do
+      own_folder = create(:template_folder, account:, author: editor)
+      other_folder = create(:template_folder, account:, author: admin)
+
+      expect(ability.can?(:update, own_folder)).to be(true)
+      expect(ability.can?(:update, other_folder)).to be(false)
+      expect(ability.can?(:create, TemplateFolder.new(account:))).to be(true)
+    end
+
     it 'cannot see shared templates from another account' do
       other_author = create(:user, account: other_account)
       other_template = create(:template, account: other_account, author: other_author, attachment_count: 0)
