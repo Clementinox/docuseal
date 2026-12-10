@@ -5,13 +5,13 @@ describe 'Private templates' do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account:) }
   let(:editor) { create(:user, account:, role: User::EDITOR_ROLE, first_name: 'Erin') }
-  let(:other_editor) { create(:user, account:, role: User::EDITOR_ROLE, first_name: 'Owen') }
-  let(:viewer) { create(:user, account:, role: User::VIEWER_ROLE, first_name: 'Vera') }
+  let!(:other_editor) { create(:user, account:, role: User::EDITOR_ROLE, first_name: 'Owen') }
+  let!(:viewer) { create(:user, account:, role: User::VIEWER_ROLE, first_name: 'Vera') }
   let!(:admin_template) { create(:template, account:, author: admin, name: 'Admin waiver', attachment_count: 0) }
   let!(:editor_template) { create(:template, account:, author: editor, name: 'Erin form', attachment_count: 0) }
 
   describe 'templates dashboard' do
-    it "shows editors only their own templates" do
+    it 'shows editors only their own templates' do
       sign_in(editor)
 
       get templates_path

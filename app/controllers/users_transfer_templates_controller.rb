@@ -19,7 +19,9 @@ class UsersTransferTemplatesController < ApplicationController
   def update
     recipient = recipients.find_by(id: params[:recipient_id])
 
-    return redirect_back fallback_location: settings_users_path, alert: 'Choose who gets the templates.' unless recipient
+    unless recipient
+      return redirect_back fallback_location: settings_users_path, alert: 'Choose who gets the templates.'
+    end
 
     count = 0
 
@@ -32,8 +34,10 @@ class UsersTransferTemplatesController < ApplicationController
       Template.where(id: ids).update_all(author_id: recipient.id, updated_at: Time.current)
     end
 
+    recipient_name = recipient.full_name.presence || recipient.email
+
     redirect_back fallback_location: settings_users_path,
-                  notice: "#{count} #{'template'.pluralize(count)} moved to #{recipient.full_name.presence || recipient.email}."
+                  notice: "#{count} #{'template'.pluralize(count)} moved to #{recipient_name}."
   end
 
   private
