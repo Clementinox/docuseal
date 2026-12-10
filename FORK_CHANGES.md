@@ -10,7 +10,25 @@ Modifications made in November 2026 for self-hosted use:
   - Admin: full access.
   - Editor: create, edit and send templates, manage submissions; can delete only own templates;
     no access to users, account settings, storage, e-signature, webhooks.
-  - Viewer: read-only access to templates and submissions.
+  - Viewer: read-only access to templates and submissions shared with them.
+- **Private templates and sharing** (`lib/abilities/private_templates.rb`, `TemplateUserShare`,
+  `template_user_shares` table):
+  - Admins see everything. A "Everyone / Mine" switch on the templates dashboard and folder pages
+    shows only templates they created. Submissions already have an Author filter.
+  - Editors see templates they created and templates shared with them, the submissions of those
+    templates, and submissions they sent themselves. They can send shared templates.
+  - Viewers see only templates shared with them and their submissions.
+  - The owner or an admin shares a template from its page ("Share with staff" button) with editors
+    and viewers, as "Can view" (see it and its submissions; editors can also send it) or "Can edit"
+    (also change it). Viewers never edit, so an edit share for a viewer is saved as view. Only the
+    owner or an admin can share, archive or delete a template.
+  - The rules also apply to search, the dashboard, folders, the API and MCP.
+  - The migration's timestamp is older than upstream's latest on purpose, so `db/schema.rb` keeps
+    upstream's version line and the upstream merge doesn't conflict. Rails still runs it on startup.
+    Going back to official DocuSeal leaves the table unused, and everyone sees everything again.
+- **Template transfer**: Settings → Users → "Transfer templates" (admins only) moves all of a user's
+  templates, including archived ones, to an active admin or editor, for example before archiving
+  someone who leaves. Their submissions follow the templates.
 - **Company logo**: upload a logo in Settings → Personalization; it replaces the header logo on
   signing pages. The "Powered by DocuSeal" attribution is kept.
 - **Automated email reminders**: schedule up to three reminders in Settings → Notifications, with

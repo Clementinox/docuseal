@@ -1,0 +1,23 @@
+<%= render 'shared/turbo_modal', title: 'Transfer templates' do %>
+  <div style="<%= 'padding-inline: 18px' if turbo_native_app? %>">
+    <% name = @user.full_name.presence || @user.email %>
+    <% if @templates_count.zero? %>
+      <p class="py-4"><%= name %> doesn't own any templates.</p>
+    <% elsif @recipients.empty? %>
+      <p class="py-4">There's no other active admin or editor to give the templates to.</p>
+    <% else %>
+      <p class="text-sm text-base-content/70 mb-4">
+        Moves all <%= @templates_count %> <%= 'template'.pluralize(@templates_count) %> owned by <%= name %>, including archived ones, to another person. The new owner can then see, edit and send them, and see all their submissions. Existing sharing stays as it is.
+      </p>
+      <%= form_tag user_transfer_templates_path(@user), method: :put, class: 'space-y-4', data: { turbo_frame: :_top } do %>
+        <div class="form-control">
+          <%= label_tag :recipient_id, 'Move to', class: 'label' %>
+          <%= select_tag :recipient_id, options_for_select(@recipients.map { |u| ["#{u.full_name.presence || u.email} (#{t(u.role)})", u.id] }), required: true, class: 'base-select' %>
+        </div>
+        <div class="form-control pt-2">
+          <%= button_tag button_title(title: 'Transfer', disabled_with: 'Transferring'), class: 'base-button', data: { turbo_confirm: t('are_you_sure_') } %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

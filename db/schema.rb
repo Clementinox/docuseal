@@ -472,6 +472,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.index ["template_id"], name: "index_template_sharings_on_template_id"
   end
 
+  create_table "template_user_shares", force: :cascade do |t|
+    t.string "ability", null: false
+    t.datetime "created_at", null: false
+    t.bigint "template_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["template_id", "user_id"], name: "index_template_user_shares_on_template_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_template_user_shares_on_user_id"
+  end
+
   create_table "template_versions", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "author_id", null: false
@@ -629,6 +639,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
   add_foreign_key "template_folders", "template_folders", column: "parent_folder_id"
   add_foreign_key "template_folders", "users", column: "author_id"
   add_foreign_key "template_sharings", "templates"
+  add_foreign_key "template_user_shares", "templates", on_delete: :cascade
+  add_foreign_key "template_user_shares", "users", on_delete: :cascade
   add_foreign_key "template_versions", "accounts"
   add_foreign_key "template_versions", "templates"
   add_foreign_key "template_versions", "users", column: "author_id"

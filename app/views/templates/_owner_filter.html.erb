@@ -1,0 +1,7 @@
+<% if can?(:manage, :templates_owner_filter) && !turbo_native_app? %>
+  <div class="join shrink-0" role="group" aria-label="Show templates from">
+    <% { 'all' => 'Everyone', 'me' => 'Mine' }.each do |value, label| %>
+      <%= link_to label, url_for(owner: value), class: "join-item btn btn-sm h-full #{templates_owner_filter == value ? 'btn-neutral text-white' : 'btn-outline border-base-300'}", aria: { current: templates_owner_filter == value }, data: { turbo_action: 'replace' } %>
+    <% end %>
+  </div>
+<% end %>

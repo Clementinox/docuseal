@@ -45,6 +45,7 @@
         <% can_edit = params[:status].blank? && can?(:update, user) && user.archived_at.blank? %>
         <% can_remove = params[:status] != 'archived' && can?(:destroy, user) && user != current_user %>
         <% can_unarchive = params[:status] == 'archived' && can?(:create, user) && user != current_user && user.archived_at? %>
+        <% can_transfer = params[:status] != 'integration' && can?(:transfer_templates, user) %>
         <div class="flex items-center gap-3 py-4">
           <span class="flex items-center justify-center w-10 h-10 rounded-full bg-base-300 text-sm">
             <%= user.initials.presence || user.email.first.upcase %>
@@ -60,7 +61,7 @@
               <div class="text-sm text-base-content/70 truncate"><%= user.email %></div>
             <% end %>
           </div>
-          <% if can_edit || can_remove || can_unarchive %>
+          <% if can_edit || can_remove || can_unarchive || can_transfer %>
             <native-menu class="<%= 'dropdown dropdown-end' unless turbo_native_app? %>">
               <label tabindex="0" aria-label="<%= t('more') %>" class="btn btn-ghost btn-circle btn-sm">
                 <%= svg_icon('dots_vertical', class: 'w-5 h-5') %>
@@ -72,6 +73,16 @@
                       <%= link_to edit_user_path(user), class: 'flex items-center gap-2 px-4 py-2', data: { turbo_frame: 'modal' } do %>
                         <%= svg_icon('pencil', class: 'w-5 h-5 flex-shrink-0') %>
                         <span><%= t('edit') %></span>
+                      <% end %>
+                    </native-menu-action>
+                  </li>
+                <% end %>
+                <% if can_transfer %>
+                  <li>
+                    <native-menu-action data-icon="user_share" data-label="Transfer templates" class="grid-cols-1 p-0">
+                      <%= link_to edit_user_transfer_templates_path(user), class: 'flex items-center gap-2 px-4 py-2', data: { turbo_frame: 'modal' } do %>
+                        <%= svg_icon('user_share', class: 'w-5 h-5 flex-shrink-0') %>
+                        <span>Transfer templates</span>
                       <% end %>
                     </native-menu-action>
                   </li>
@@ -152,6 +163,11 @@
                   <% if params[:status].blank? && can?(:update, user) && user.archived_at.blank? %>
                     <%= link_to edit_user_path(user), class: 'btn btn-outline btn-xs', title: t('edit'), data: { turbo_frame: 'modal' } do %>
                       <%= t('edit') %>
+                    <% end %>
+                  <% end %>
+                  <% if params[:status] != 'integration' && can?(:transfer_templates, user) %>
+                    <%= link_to edit_user_transfer_templates_path(user), class: 'btn btn-outline btn-xs whitespace-nowrap', title: 'Transfer templates', data: { turbo_frame: 'modal' } do %>
+                      Transfer templates
                     <% end %>
                   <% end %>
                   <% if params[:status] != 'archived' && can?(:destroy, user) && user != current_user %>

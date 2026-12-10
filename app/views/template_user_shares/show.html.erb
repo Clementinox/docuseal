@@ -1,0 +1,30 @@
+<%= render 'shared/turbo_modal', title: 'Share with staff' do %>
+  <div style="<%= 'padding-inline: 18px' if turbo_native_app? %>">
+    <p class="text-sm text-base-content/70 mb-4">
+      Staff you share with can see this template and all its submissions. "Can edit" also lets an editor change the template. Admins always see everything.
+    </p>
+    <% if @users.empty? %>
+      <p class="text-center py-4">There are no editors or viewers to share with yet.</p>
+    <% else %>
+      <%= form_tag template_user_shares_path(@template), method: :put, class: 'space-y-4', data: { turbo_frame: :_top } do %>
+        <div class="divide-y divide-base-300">
+          <% @users.each do |user| %>
+            <% current = @shares[user.id]&.ability.to_s %>
+            <% options = [['Not shared', ''], ['Can view', TemplateUserShare::VIEW_ABILITY]] %>
+            <% options << ['Can edit', TemplateUserShare::EDIT_ABILITY] if user.role == User::EDITOR_ROLE %>
+            <div class="flex items-center justify-between gap-4 py-3">
+              <div class="min-w-0">
+                <div class="font-semibold truncate"><%= user.full_name.presence || user.email %></div>
+                <div class="text-sm text-base-content/70 truncate"><%= user.email %> · <%= t(user.role) %></div>
+              </div>
+              <%= select_tag "shares[#{user.id}]", options_for_select(options, current), class: 'base-select !w-36 shrink-0', id: "share_#{user.id}", aria: { label: "Access for #{user.full_name.presence || user.email}" } %>
+            </div>
+          <% end %>
+        </div>
+        <div class="form-control pt-2">
+          <%= button_tag button_title(title: t('save'), disabled_with: t('saving')), class: 'base-button' %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

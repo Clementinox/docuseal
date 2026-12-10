@@ -70,6 +70,15 @@
             <% end %>
           </div>
         <% end %>
+        <% if can?(:share, template) && template.account_id == current_account.id && !turbo_native_app? %>
+          <div class="tooltip tooltip-no-touch hidden md:block" data-tip="Share with staff">
+            <%= link_to template_user_shares_path(template), class: 'btn border border-base-200 bg-base-200 hover:bg-base-300 hover:border-base-300 btn-sm flex-1 hidden md:flex', aria: { label: 'Share with staff' }, data: { turbo_frame: :modal } do %>
+              <span class="flex items-center justify-center space-x-2">
+                <%= svg_icon('user_share', class: 'w-6 h-6') %>
+              </span>
+            <% end %>
+          </div>
+        <% end %>
         <open-modal-mobile class="absolute md:relative -bottom-1 md:bottom-0 right-0 mt-1">
           <%= link_to template_share_link_path(template), class: 'btn btn-xs md:btn-sm whitespace-nowrap btn-neutral text-white px-2', aria: { label: t('share_link') }, data: { turbo_frame: :modal, native_modal: :medium } do %>
             <span class="flex items-center justify-center space-x-2">
@@ -98,6 +107,11 @@
       </native-action>
       <native-action data-section="edit" data-icon="adjustments_horizontal" data-label="<%= t('preferences') %>">
         <a href="<%= template_preferences_path(template) %>" data-turbo-frame="modal"></a>
+      </native-action>
+    <% end %>
+    <% if !template.archived_at? && can?(:share, template) && template.account_id == current_account.id %>
+      <native-action data-section="edit" data-icon="user_share" data-label="Share with staff">
+        <a href="<%= template_user_shares_path(template) %>" data-turbo-frame="modal" data-native-modal="medium"></a>
       </native-action>
     <% end %>
     <% if can?(:create, current_account.templates.new(author: current_user)) %>
@@ -149,6 +163,16 @@
             <span class="flex items-center justify-center space-x-2">
               <%= svg_icon('copy', class: 'w-6 h-6') %>
               <span class="inline"><%= t('clone') %></span>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
+      <% if !template.archived_at? && can?(:share, template) && template.account_id == current_account.id %>
+        <div class="flex-1 md:hidden">
+          <%= link_to template_user_shares_path(template), class: 'btn btn-outline btn-sm w-full', data: { turbo_frame: :modal } do %>
+            <span class="flex items-center justify-center space-x-2">
+              <%= svg_icon('user_share', class: 'w-6 h-6') %>
+              <span>Share</span>
             </span>
           <% end %>
         </div>

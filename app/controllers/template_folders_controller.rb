@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class TemplateFoldersController < ApplicationController
+  include TemplatesOwnerFilter
+
   load_and_authorize_resource :template_folder
 
   helper_method :selected_order
@@ -9,7 +11,7 @@ class TemplateFoldersController < ApplicationController
   FOLDERS_PER_PAGE = 18
 
   def show
-    @templates = Template.active.accessible_by(current_ability)
+    @templates = apply_templates_owner_filter(Template.active.accessible_by(current_ability))
                          .where(folder: [@template_folder, *(params[:q].present? ? @template_folder.subfolders : [])])
                          .preload(:author, :template_accesses)
 
@@ -58,7 +60,8 @@ class TemplateFoldersController < ApplicationController
 
   def filter_folders(template_folder)
     template_folders =
-      template_folder.subfolders.where(id: Template.accessible_by(current_ability).active.select(:folder_id))
+      template_folder.subfolders.where(id: apply_templates_owner_filter(Template.accessible_by(current_ability))
+                                             .active.select(:folder_id))
 
     TemplateFolders.search(template_folders, params[:q])
   end

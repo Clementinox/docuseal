@@ -64,6 +64,7 @@ DocuSeal is an open source platform that provides secure and efficient digital d
 ## Unlocked Features
 - Company logo on signing pages (DocuSeal attribution kept)
 - User roles (Admin, Editor, Viewer)
+- Private templates, sharing with staff (can view / can edit) and template transfer
 - Automated email reminders with custom reminder email
 - Reply-To in email templates
 - Signing order and unique signers enforcement
@@ -72,7 +73,7 @@ DocuSeal is an open source platform that provides secure and efficient digital d
 - Conditional fields
 - Single sign-on with Google Workspace or any OpenID Connect provider
 - DocuSeal line removed from emails
-- Weekly automatic sync with DocuSeal and Docker image build (`ghcr.io/clementinox/docuseal`)
+- Twice-monthly automatic sync with DocuSeal and Docker image build (`ghcr.io/clementinox/docuseal`)
 - [Details](FORK_CHANGES.md)
 
 ## Deploy

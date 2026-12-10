@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class TemplatesDashboardController < ApplicationController
+  include TemplatesOwnerFilter
+
   load_and_authorize_resource :template_folder, parent: false
   load_and_authorize_resource :template, parent: false
 
@@ -11,6 +13,7 @@ class TemplatesDashboardController < ApplicationController
   helper_method :selected_order
 
   def index
+    @templates = apply_templates_owner_filter(@templates)
     @default_folder = current_account.default_template_folder
 
     @template_folders =
